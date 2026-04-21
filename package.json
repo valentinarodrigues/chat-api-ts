@@ -1,0 +1,29 @@
+{
+  "name": "chat-api-ts",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "synth": "cdk synth",
+    "deploy": "cdk deploy --require-approval never",
+    "destroy": "cdk destroy"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.140",
+    "@types/node": "^20.0.0",
+    "@types/uuid": "^9.0.0",
+    "aws-cdk": "^2.140.0",
+    "esbuild": "^0.21.0",
+    "typescript": "^5.4.0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.600.0",
+    "@aws-sdk/client-secrets-manager": "^3.600.0",
+    "@aws-sdk/lib-dynamodb": "^3.600.0",
+    "aws-cdk-lib": "^2.140.0",
+    "axios": "^1.7.0",
+    "constructs": "^10.0.0",
+    "openai": "^4.52.0",
+    "uuid": "^10.0.0"
+  }
+}
