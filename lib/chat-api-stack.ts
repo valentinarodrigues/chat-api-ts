@@ -43,6 +43,10 @@ export class ChatApiStack extends cdk.Stack {
       secretName: 'chat-api/github',
       description: '{"token": "<GitHub PAT with read:repo,read:org>"}',
     });
+    const apiAuthSecret = new sm.Secret(this, 'ApiAuthSecret', {
+      secretName: 'chat-api/api-auth',
+      description: '{"token": "<Bearer token for all internal API calls>"}',
+    });
 
     // ── Lambda (NodejsFunction bundles TypeScript via esbuild) ───────────────
     const fn = new lambdaNode.NodejsFunction(this, 'ChatHandler', {
@@ -62,6 +66,7 @@ export class ChatApiStack extends cdk.Stack {
           afterBundling: (inputDir, outputDir) => [
             `mkdir -p ${outputDir}/config`,
             `cp ${inputDir}/lambda/config/vendor_mapping.json ${outputDir}/config/`,
+            `cp ${inputDir}/lambda/config/catalog.yaml ${outputDir}/config/`,
           ],
         },
       },
@@ -73,7 +78,8 @@ export class ChatApiStack extends cdk.Stack {
         CONFLUENCE_SECRET_ARN: confluenceSecret.secretArn,
         GITHUB_SECRET_ARN:     githubSecret.secretArn,
         OPENAI_MODEL:          'gpt-4o',
-        MOCK_MODE:             'true', // set to 'false' when real api-usage table is ready
+        MOCK_MODE:             'true',           // set to 'false' when real api-usage table is ready
+        API_AUTH_SECRET_ARN:   apiAuthSecret.secretArn,
       },
     });
 
@@ -90,7 +96,7 @@ export class ChatApiStack extends cdk.Stack {
     }));
 
     // ── IAM: Secrets (read-only) ─────────────────────────────────────────────
-    [openaiSecret, jiraSecret, confluenceSecret, githubSecret].forEach(s => s.grantRead(fn));
+    [openaiSecret, jiraSecret, confluenceSecret, githubSecret, apiAuthSecret].forEach(s => s.grantRead(fn));
 
     // ── API Gateway ──────────────────────────────────────────────────────────
     const logGroup = new logs.LogGroup(this, 'ApiAccessLogs', {
